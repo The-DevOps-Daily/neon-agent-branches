@@ -21,12 +21,12 @@ const lines = [];
 const row = (...c) => lines.push(`| ${c.join(" | ")} |`);
 lines.push(`# Cost model\n\nPrices from https://neon.com/pricing (read 2026-12-21). Compute is billed in CU-hours while a compute runs; a deleted or suspended compute bills nothing. Extra branches cost $${BRANCH_MONTH} per branch-month (${usd(branchHour)} per branch-hour), above ${PRICE.Launch.included} included per project on Launch and ${PRICE.Scale.included} on Scale. Main is one of the branches.\n`);
 
-lines.push(`## 1. One measured batch: ${agents} agents, median lifecycle ${lifeS.toFixed(1)} s\n`);
-row("Plan", "compute at 0.25 CU", "compute at 1 CU (upper bound)", "extra branches", "branch fee (1 hour)");
+lines.push(`## 1. One measured batch: ${agents} agents, median lifecycle ${lifeS.toFixed(1)} s\n\nAn estimate: it assumes each agent's compute ran for its whole lifecycle (it was suspended for part of it) and that branch fees are prorated to the second; Neon's page says "prorated hourly". Actual CU-hours were not read from Neon's meter.\n`);
+row("Plan", "compute at 0.25 CU", "compute at 1 CU (upper bound)", "extra branches", "branch fees for the lifecycle");
 row("---", "---:", "---:", "---:", "---:");
 for (const [plan, p] of Object.entries(PRICE)) {
   const extra = Math.max(0, agents + 1 - p.included);
-  row(plan, usd(((agents * lifeS) / 3600) * 0.25 * p.cuHour), usd(((agents * lifeS) / 3600) * 1 * p.cuHour), extra, usd(extra * branchHour));
+  row(plan, usd(((agents * lifeS) / 3600) * 0.25 * p.cuHour), usd(((agents * lifeS) / 3600) * 1 * p.cuHour), extra, usd(extra * branchHour * (lifeS / 3600)));
 }
 
 const taskMin = 30;
@@ -44,11 +44,13 @@ lines.push(`\nLeaving each finished branch to suspend on its own instead of dele
 
 const leaked = agents * batchesPerMonth;
 const avgAlive = leaked / 2;
-lines.push(`\n## 3. No cleanup: every branch is left behind\n\nComputes suspend, so compute stops costing money. Branches do not. ${batchesPerMonth} batches leave ${leaked.toLocaleString("en-US")} branches by the end of the month, about ${avgAlive.toLocaleString("en-US")} alive on average.\n`);
-row("Plan", "branch fees in month 1", "every month after (if they stay)");
-row("---", "---:", "---:");
+lines.push(`\n## 3. No cleanup and no expires_at: every branch is left behind\n\nComputes suspend, so compute stops costing money. Branches do not. ${batchesPerMonth} batches leave ${leaked.toLocaleString("en-US")} branches by the end of the month, about ${avgAlive.toLocaleString("en-US")} alive on average, plus main.\n`);
+row("Plan", "branch fees in month 1", "month 1 total with compute and idle tails", "branch fees every month after (if they stay)");
+row("---", "---:", "---:", "---:");
 for (const [plan, p] of Object.entries(PRICE)) {
-  row(plan, usd(Math.max(0, avgAlive - p.included) * BRANCH_MONTH), usd(Math.max(0, leaked + 1 - p.included) * BRANCH_MONTH));
+  const cuh = agents * (taskMin / 60) * 0.25 * batchesPerMonth;
+  const fees = Math.max(0, avgAlive + 1 - p.included) * BRANCH_MONTH;
+  row(plan, usd(fees), usd(fees + (cuh + tailCuh) * p.cuHour), usd(Math.max(0, leaked + 1 - p.included) * BRANCH_MONTH));
 }
 lines.push(`\nA project allows 5,000 branches on Launch and Scale, so at this rate the project is full in about ${(5000 / leaked).toFixed(1)} months and new agent tasks fail. Storage for the changes on each branch is extra ($0.35 per GB-month) and not counted here.`);
 

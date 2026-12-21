@@ -78,7 +78,8 @@ max, per-run medians) and [`results/cost.md`](results/cost.md). Five runs on
 | Schema diff | 1.4 s | 2.9 s |
 | First query after scale to zero | 0.93 s | 3.3 s |
 | Branch gone after the delete call | 0.61 s | 0.61 s |
-| Whole batch | 133 s (10 tasks) | 80 s (20 tasks) |
+| All tasks done with their migration and tests | - | 28 s |
+| Whole batch, to the last delete | 133 s (10 tasks) | 80 s (20 tasks; set by the script's barriers and the agent-21 probe) |
 
 - 20 at once: 119 create calls refused with 423 Locked over five batches and
   retried. No delete call was refused.
@@ -97,6 +98,7 @@ max, per-run medians) and [`results/cost.md`](results/cost.md). Five runs on
 
 ## Notes
 
+- The measured runs used commit `c876a90`. After them, only comments, the report, the cost model and the cache probe changed; the comment in `sql/task-bad.sql` said 504.99 and now says 504.29, the real maximum.
 - Each result line carries `stamp`, a hash of the scripts and SQL that
   produced it, and the commit. `03-report.mjs` refuses files with mixed stamps
   or without a final `done` record.
