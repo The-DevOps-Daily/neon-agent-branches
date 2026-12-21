@@ -13,10 +13,10 @@ export function neonApi(key) {
         body: body ? JSON.stringify(body) : undefined,
       });
       const text = await r.text();
-      if ((r.status === 429 || r.status === 423 || r.status === 503) && attempt < 10) {
+      if ((r.status === 429 || r.status === 423 || r.status === 503) && attempt < 60) {
         api.refused[r.status] = (api.refused[r.status] ?? 0) + 1;
         if (stats) stats[r.status] = (stats[r.status] ?? 0) + 1;
-        await sleep(250 * 2 ** Math.min(attempt, 4));
+        await sleep(250 + Math.random() * 750); // short, jittered: the wait is part of what an agent sees
         continue;
       }
       if (!r.ok) {
