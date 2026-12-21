@@ -925,5 +925,75 @@
       "node": "v24.24.0",
       "at": "2026-12-21T16:25:19.626Z"
     }
-  ]
+  ],
+  "cache": {
+    "plain": {
+      "branchFirstMs": {
+        "n": 5,
+        "median": 10106,
+        "p90": 11168,
+        "min": 8711,
+        "max": 11401
+      },
+      "branchFirstTriggerMs": {
+        "n": 5,
+        "median": 9923,
+        "p90": 11014,
+        "min": 8568,
+        "max": 11260
+      },
+      "branchSecondMs": {
+        "n": 5,
+        "median": 120,
+        "p90": 127,
+        "min": 117,
+        "max": 131
+      },
+      "mainFirstMs": {
+        "n": 5,
+        "median": 121,
+        "p90": 126,
+        "min": 120,
+        "max": 126
+      },
+      "prewarmMs": null
+    },
+    "prewarm": {
+      "branchFirstMs": {
+        "n": 5,
+        "median": 284,
+        "p90": 702,
+        "min": 217,
+        "max": 979
+      },
+      "branchFirstTriggerMs": {
+        "n": 5,
+        "median": 59,
+        "p90": 62,
+        "min": 53,
+        "max": 63
+      },
+      "branchSecondMs": {
+        "n": 5,
+        "median": 131,
+        "p90": 763,
+        "min": 121,
+        "max": 1185
+      },
+      "mainFirstMs": {
+        "n": 5,
+        "median": 122,
+        "p90": 126,
+        "min": 119,
+        "max": 127
+      },
+      "prewarmMs": {
+        "n": 5,
+        "median": 2843,
+        "p90": 3160,
+        "min": 2611,
+        "max": 3359
+      }
+    }
+  }
 }

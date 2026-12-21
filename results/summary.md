@@ -81,3 +81,10 @@ Agent 21, started while 20 agent computes were running:
 | 18 | ok | ok | ok |
 | 19 | ok | ok | refused: limit of concurrently active endpoints |
 | 20 | 422 active endpoints limit exceeded | ok | refused: limit of concurrently active endpoints |
+
+## Cache probe (scripts/06-cache.mjs), 5 new branches per variant
+
+| | migration, first run on a new branch | of which foreign-key check | second run | same migration on main | pg_prewarm first |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| plain | 10106 ms (8711 to 11401) | 9923 ms (8568 to 11260) | 120 ms (117 to 131) | 121 ms (120 to 126) | - |
+| prewarm | 284 ms (217 to 979) | 59 ms (53 to 63) | 131 ms (121 to 1185) | 122 ms (119 to 127) | 2843 ms (2611 to 3359) |

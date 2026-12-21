@@ -1,0 +1,185 @@
+seq 1: first query 2495 ms, merged
+seq 2: first query 1782 ms, merged
+seq 3: first query 1904 ms, merged
+seq 4: first query 1882 ms, discarded 23514
+seq 5: first query 1885 ms, merged
+seq 6: first query 1878 ms, merged
+seq 7: first query 1827 ms, merged
+seq 8: first query 1824 ms, discarded 23514
+seq 9: first query 1868 ms, merged
+seq 10: first query 1384 ms, merged
+batch seq 10: 115 s, main {"mergedTables":8,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-seq-2026-12-21T16-04-37-450Z.jsonl
+extra agent 21: {"type":"extra","activeAgents":20,"created":true,"apiMs":542.1924770000005,"firstQuery":false,"queryError":"no answer after 58 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+par 7: first query 15053 ms, merged
+par 16: first query 21261 ms, discarded 23514
+par 15: first query 19585 ms, merged
+par 19: first query 21191 ms, merged
+par 5: first query 13790 ms, merged
+par 3: first query 20751 ms, merged
+par 1: first query 13552 ms, merged
+par 17: first query 20144 ms, merged
+par 8: first query 21659 ms, discarded 23514
+par 14: first query 20683 ms, merged
+par 2: first query 15448 ms, merged
+par 11: first query 22038 ms, merged
+par 4: first query 13703 ms, discarded 23514
+par 20: first query 20647 ms, discarded 23514
+par 6: first query 14731 ms, merged
+par 10: first query 17267 ms, merged
+par 13: first query 21035 ms, merged
+par 18: first query 16897 ms, merged
+par 12: first query 16980 ms, discarded 23514
+par 9: first query 13840 ms, merged
+batch par 20: 81 s, main {"mergedTables":15,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-par-2026-12-21T16-06-35-867Z.jsonl
+{"type":"limit","activeAgentComputes":18,"compareSchema":"ok","extraCreate":"ok","extraQuery":"ok"}
+{"type":"limit","activeAgentComputes":19,"compareSchema":"ok","extraCreate":"ok","extraQuery":"no answer after 41 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+{"type":"limit","activeAgentComputes":20,"compareSchema":"GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 422: {\"code\":\"ACTIVE_ENDPOINTS_LIMIT_EXCEEDED\",\"message\":\"active endpoints limit exceeded\"}","extraCreate":"ok","extraQuery":"no answer after 39 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+extra agent 21: {"type":"extra","activeAgents":20,"created":true,"apiMs":545.8062289999943,"firstQuery":false,"queryError":"no answer after 59 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+par 14: first query 20199 ms, merged
+par 16: first query 17570 ms, discarded 23514
+par 12: first query 21928 ms, discarded 23514
+par 20: first query 20362 ms, discarded 23514
+par 5: first query 10056 ms, merged
+par 8: first query 19145 ms, discarded 23514
+par 10: first query 16420 ms, merged
+par 11: first query 19392 ms, merged
+par 4: first query 8580 ms, discarded 23514
+par 6: first query 20271 ms, merged
+par 2: first query 13670 ms, merged
+par 3: first query 14702 ms, merged
+par 19: first query 20894 ms, merged
+par 18: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 17: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 9: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 13: first query 18402 ms, merged
+par 7: first query 15766 ms, merged
+par 15: first query 17380 ms, merged
+par 1: first query 8543 ms, merged
+batch par 20: 82 s, main {"mergedTables":12,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-par-2026-12-21T16-11-24-718Z.jsonl
+seq 1: first query 1395 ms, merged
+seq 2: first query 2446 ms, merged
+seq 3: first query 1774 ms, merged
+seq 4: first query 5370 ms, discarded 23514
+seq 5: first query 1832 ms, merged
+seq 6: first query 1918 ms, merged
+seq 7: first query 1896 ms, merged
+seq 8: first query 1789 ms, discarded 23514
+seq 9: first query 1337 ms, merged
+seq 10: first query 1963 ms, merged
+batch seq 10: 128 s, main {"mergedTables":8,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-seq-2026-12-21T16-12-49-650Z.jsonl
+{"type":"limit","activeAgentComputes":18,"compareSchema":"GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {\"code\":\"\",\"message\":\"unknown error\"}","extraCreate":"ok","extraQuery":"ok"}
+{"type":"limit","activeAgentComputes":19,"compareSchema":"ok","extraCreate":"ok","extraQuery":"no answer after 40 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+{"type":"limit","activeAgentComputes":20,"compareSchema":"GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 422: {\"code\":\"ACTIVE_ENDPOINTS_LIMIT_EXCEEDED\",\"message\":\"active endpoints limit exceeded\"}","extraCreate":"ok","extraQuery":"no answer after 40 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+seq 1: first query 2483 ms, merged
+seq 2: first query 1865 ms, merged
+seq 3: first query 1376 ms, merged
+seq 4: first query 2376 ms, discarded 23514
+seq 5: first query 1879 ms, merged
+seq 6: first query 1917 ms, merged
+seq 7: first query 1433 ms, merged
+seq 8: first query 3501 ms, discarded 23514
+seq 9: first query 1782 ms, merged
+seq 10: first query 1886 ms, merged
+batch seq 10: 133 s, main {"mergedTables":8,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-seq-2026-12-21T16-18-39-862Z.jsonl
+extra agent 21: {"type":"extra","activeAgents":20,"created":true,"apiMs":602.9313980000006,"firstQuery":false,"queryError":"no answer after 60 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+par 19: first query 20350 ms, merged
+par 6: first query 21456 ms, merged
+par 20: first query 19610 ms, discarded 23514
+par 9: first query 17576 ms, merged
+par 18: first query 21118 ms, merged
+par 3: first query 13732 ms, merged
+par 12: first query 20389 ms, discarded 23514
+par 10: first query 13574 ms, merged
+par 7: first query 15760 ms, merged
+par 15: first query 16333 ms, merged
+par 8: first query 21617 ms, discarded 23514
+par 11: first query 21963 ms, merged
+par 17: first query 19852 ms, merged
+par 4: first query 15183 ms, discarded 23514
+par 5: first query 9090 ms, merged
+par 1: first query 8571 ms, merged
+par 2: first query 14807 ms, merged
+par 13: first query 19786 ms, merged
+par 14: first query 18556 ms, merged
+par 16: first query 17012 ms, discarded 23514
+batch par 20: 80 s, main {"mergedTables":15,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-par-2026-12-21T16-20-54-936Z.jsonl
+{"type":"limit","activeAgentComputes":18,"compareSchema":"ok","extraCreate":"ok","extraQuery":"ok"}
+{"type":"limit","activeAgentComputes":19,"compareSchema":"ok","extraCreate":"ok","extraQuery":"no answer after 40 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+{"type":"limit","activeAgentComputes":20,"compareSchema":"GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 422: {\"code\":\"ACTIVE_ENDPOINTS_LIMIT_EXCEEDED\",\"message\":\"active endpoints limit exceeded\"}","extraCreate":"ok","extraQuery":"no answer after 41 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+extra agent 21: {"type":"extra","activeAgents":20,"created":true,"apiMs":515.3115289999987,"firstQuery":false,"queryError":"no answer after 60 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+par 19: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 18: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 2: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 14: GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {"code":"","message":"unknown error"}
+par 9: first query 18271 ms, merged
+par 16: first query 20614 ms, discarded 23514
+par 7: first query 13681 ms, merged
+par 17: first query 15672 ms, merged
+par 15: first query 17582 ms, merged
+par 11: first query 19484 ms, merged
+par 5: first query 16966 ms, merged
+par 20: first query 13685 ms, discarded 23514
+par 8: first query 13715 ms, discarded 23514
+par 10: first query 17153 ms, merged
+par 1: first query 13523 ms, merged
+par 6: first query 14006 ms, merged
+par 3: first query 15271 ms, merged
+par 4: first query 18655 ms, discarded 23514
+par 13: first query 17445 ms, merged
+par 12: first query 14820 ms, discarded 23514
+batch par 20: 74 s, main {"mergedTables":11,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-par-2026-12-21T16-25-29-218Z.jsonl
+seq 1: first query 1661 ms, merged
+seq 2: first query 1984 ms, merged
+seq 3: first query 1777 ms, merged
+seq 4: first query 1873 ms, discarded 23514
+seq 5: first query 1812 ms, merged
+seq 6: first query 2389 ms, merged
+seq 7: first query 1815 ms, merged
+seq 8: first query 3751 ms, discarded 23514
+seq 9: first query 2402 ms, merged
+seq 10: first query 1994 ms, merged
+batch seq 10: 145 s, main {"mergedTables":8,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-seq-2026-12-21T16-26-46-181Z.jsonl
+seq 1: first query 3385 ms, merged
+seq 2: first query 6043 ms, merged
+seq 3: first query 3054 ms, merged
+seq 4: first query 3544 ms, discarded 23514
+seq 5: first query 8436 ms, merged
+seq 6: first query 1902 ms, merged
+seq 7: first query 3609 ms, merged
+seq 8: first query 1885 ms, discarded 23514
+seq 9: first query 1897 ms, merged
+seq 10: first query 1850 ms, merged
+batch seq 10: 245 s, main {"mergedTables":8,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-seq-2026-12-21T16-29-13-281Z.jsonl
+extra agent 21: {"type":"extra","activeAgents":20,"created":true,"apiMs":537.2505320000018,"firstQuery":false,"queryError":"no answer after 61 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."}
+par 9: first query 19592 ms, merged
+par 12: first query 9764 ms, discarded 23514
+par 13: first query 15292 ms, merged
+par 3: first query 13855 ms, merged
+par 11: first query 21254 ms, merged
+par 16: first query 19340 ms, discarded 23514
+par 4: first query 19889 ms, discarded 23514
+par 5: first query 21831 ms, merged
+par 18: first query 20170 ms, merged
+par 1: first query 8721 ms, merged
+par 14: first query 20244 ms, merged
+par 17: first query 17732 ms, merged
+par 20: first query 20146 ms, discarded 23514
+par 7: first query 17174 ms, merged
+par 2: first query 8818 ms, merged
+par 19: first query 19475 ms, merged
+par 10: first query 14303 ms, merged
+par 15: first query 21342 ms, merged
+par 6: first query 15808 ms, merged
+par 8: first query 16648 ms, discarded 23514
+batch par 20: 74 s, main {"mergedTables":15,"badConstraints":0,"orders":200000}, branches left 1
+results/agents-par-2026-12-21T16-33-21-109Z.jsonl
+exit 0

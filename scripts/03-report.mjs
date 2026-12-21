@@ -57,6 +57,20 @@ for (const mode of ["seq", "par"]) {
 }
 const limitFiles = files.length ? readdirSync("results").filter((f) => f.startsWith("limit-")).map((f) => `results/${f}`) : [];
 summary.limit = limitFiles.flatMap((f) => readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((l) => l.type === "limit"));
+// The cache probe (scripts/06-cache.mjs): first and second run of the migration.
+summary.cache = {};
+for (const f of readdirSync("results").filter((f) => f.startsWith("cache-"))) {
+  const L = readFileSync(`results/${f}`, "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((l) => l.type === "cache");
+  const v = f.startsWith("cache-prewarm") ? "prewarm" : "plain";
+  const pick = (where, fn) => stat(L.filter((l) => l.where === where).map(fn));
+  summary.cache[v] = {
+    branchFirstMs: pick("new-branch", (l) => l.migration[0].ms),
+    branchFirstTriggerMs: pick("new-branch", (l) => l.migration[0].triggerMs),
+    branchSecondMs: pick("new-branch", (l) => l.migration[1].ms),
+    mainFirstMs: pick("main", (l) => l.migration[0].ms),
+    prewarmMs: v === "prewarm" ? pick("new-branch", (l) => l.prewarmMs) : null,
+  };
+}
 writeFileSync("results/summary.json", JSON.stringify(summary, null, 2) + "\n");
 
 const s = (x) => (x == null ? "-" : (x / 1000).toFixed(2));
@@ -76,5 +90,7 @@ for (const mode of ["seq", "par"]) {
 }
 const short = (x) => (x === "ok" ? "ok" : x.includes("ACTIVE_ENDPOINTS_LIMIT_EXCEEDED") ? "422 active endpoints limit exceeded" : x.includes("exceeded the limit of concurrently active endpoints") ? "refused: limit of concurrently active endpoints" : x.replace(/GET \/projects\/[^ ]+/, "GET compare_schema"));
 md += `## Limit probe (scripts/05-limit.mjs)\n\n| Agent computes running | schema diff | one more agent: create | one more agent: first query |\n| ---: | --- | --- | --- |\n${summary.limit.map((l) => `| ${l.activeAgentComputes} | ${short(l.compareSchema)} | ${short(l.extraCreate)} | ${short(l.extraQuery)} |`).join("\n")}\n`;
+const ms = (x) => (x ? `${x.median} ms (${x.min} to ${x.max})` : "-");
+md += `\n## Cache probe (scripts/06-cache.mjs), 5 new branches per variant\n\n| | migration, first run on a new branch | of which foreign-key check | second run | same migration on main | pg_prewarm first |\n| --- | ---: | ---: | ---: | ---: | ---: |\n${Object.entries(summary.cache).map(([k, c]) => `| ${k} | ${ms(c.branchFirstMs)} | ${ms(c.branchFirstTriggerMs)} | ${ms(c.branchSecondMs)} | ${ms(c.mainFirstMs)} | ${ms(c.prewarmMs)} |`).join("\n")}\n`;
 writeFileSync("results/summary.md", md);
 console.log(md);

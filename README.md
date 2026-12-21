@@ -4,7 +4,7 @@ A Neon branch per AI agent task, measured: create time, first query, the
 schema diff for review, scale to zero while the pull request waits, merge or
 throw away, and cleanup, for one agent at a time and for 20 at once. Companion
 repo for the DevOps Daily post
-[POST_TITLE](https://devops-daily.com/posts/POST_SLUG).
+[Neon Branch per AI Agent Task: 20 Parallel Agents, Measured](https://devops-daily.com/posts/neon-branch-per-agent-task).
 
 ## Run it
 
@@ -29,6 +29,7 @@ written to `results/`.
 | `01-setup.mjs` | Creates the project (Postgres 18, `aws-eu-central-1`) and loads `sql/main-seed.sql` into main (28 MB) |
 | `02-agents.mjs seq\|par N` | The agent-task lifecycle, N tasks one at a time or all at once (below) |
 | `05-limit.mjs K...` | With K agent computes running: asks for a schema diff, then starts one more agent |
+| `06-cache.mjs [N] [--prewarm]` | Where a new branch's first migration spends its time (`EXPLAIN ANALYZE`), with and without `pg_prewarm` first |
 | `03-report.mjs` | Medians, p90, min to max and per-run medians: `results/summary.md` and `summary.json` |
 | `04-cost.mjs` | Cost model from Neon's plans page and the measured lifecycle: `results/cost.md` |
 | `99-cleanup.mjs` | Deletes every `agent/*` branch; with `--project`, the project too. Run it after an interrupted run, or on a schedule as a sweeper |
@@ -44,7 +45,9 @@ written to `results/`.
    `sql/task-bad.sql`, a CHECK constraint the real data violates (SQLSTATE
    23514), and is thrown away.
 3. For a passing task, ask Neon for the schema diff against main
-   (`compare_schema`), the diff a reviewer reads in the pull request.
+   (`compare_schema`), the diff a reviewer reads in the pull request. This
+   happens after step 4's suspend: the diff needs a free slot under the
+   project's limit of active computes.
 4. Suspend the compute (the pull request waits), then wake it with one query
    (the agent comes back for a review comment).
 5. Merge: run the same migration on main, one task at a time, as a CI job would
@@ -56,13 +59,41 @@ After each batch the script checks main: exactly the passing tasks' tables, no
 constraint from a failing task, and 200,000 orders. It then drops the merged
 tables so every run starts from the same main.
 
-In `par` mode, once all 20 agents have finished their task, and before any of
-them suspends, the script starts a 21st agent to see the project's limit on
+In `par` mode the 20 agents move through the phases together (barriers after
+the task, the suspend and the diff), so one phase's API calls do not mix with
+another's. Once all 20 have finished their task, and before any of them
+suspends, the script starts a 21st agent to see the project's limit on
 concurrently active computes.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Full tables: [`results/summary.md`](results/summary.md) (medians, p90, min to
+max, per-run medians) and [`results/cost.md`](results/cost.md). Five runs on
+21 December 2026, 50 tasks one at a time and 100 in batches of 20:
+
+| Median | One at a time | 20 at once |
+| --- | ---: | ---: |
+| Create call answered | 0.52 s | 8.3 s |
+| First successful query | 1.9 s | 17.6 s (all within 22.0 s) |
+| Schema diff | 1.4 s | 2.9 s |
+| First query after scale to zero | 0.93 s | 3.3 s |
+| Branch gone after the delete call | 0.61 s | 0.61 s |
+| Whole batch | 133 s (10 tasks) | 80 s (20 tasks) |
+
+- 20 at once: 119 create calls refused with 423 Locked over five batches and
+  retried. No delete call was refused.
+- Agent 21 (while 20 agent computes ran): branch created, compute refused,
+  "You have exceeded the limit of concurrently active endpoints", 5 of 5 runs.
+  The limit probe: a schema diff works with 19 agent computes running and then
+  blocks a 20th; with 20 running it returns `422 ACTIVE_ENDPOINTS_LIMIT_EXCEEDED`.
+- 7 of the 75 passing tasks in the 20-agent runs stopped when `compare_schema`
+  returned HTTP 408 (runs r2 and r4); their branches were deleted. The script
+  does not retry 408.
+- The first migration on a new branch: 10.1 s median in the cache probe, nearly
+  all in the foreign-key check, against 0.12 s on main and on a second run.
+  `pg_prewarm` on `customers` and its primary key first: 2.8 s, then 0.28 s.
+- Every batch left main with exactly the merged tasks' tables, no constraint
+  from a failed task, and 200,000 orders. Every agent branch was deleted.
 
 ## Notes
 
@@ -70,9 +101,13 @@ RESULTS_PLACEHOLDER
   produced it, and the commit. `03-report.mjs` refuses files with mixed stamps
   or without a final `done` record.
 - `results/superseded/` holds runs from earlier versions of the scripts,
-  kept as evidence: an interrupted run, a run where every schema diff in the
-  20-agent batch was refused and the agents stopped (the script now retries
-  the diff after the compute is suspended), and the first limit probe.
+  kept as evidence: an interrupted run; runs where the schema diff was asked
+  for while the agents' computes were running, so the diffs were refused at
+  the compute limit and the agents stopped (the script now asks after the
+  compute is suspended); the first limit probe and cache probes. Empty files
+  are from runs we stopped. `results/smoke/` holds the 1 to 3 task smoke runs.
+  `results/runs-console.log` is the console output of `runs.sh` for the
+  measured runs.
 - API calls refused with 423 (another operation holds the project), 429 or
   503 are retried after 0.25 to 1 second, and counted. Their wait is part of
   the create and delete times, because an agent waits for it too.
