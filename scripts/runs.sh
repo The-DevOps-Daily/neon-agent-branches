@@ -7,6 +7,6 @@ for r in $(seq 1 "$R"); do
   if (( r % 2 )); then order="seq par"; else order="par seq"; fi
   for m in $order; do
     if [[ $m == seq ]]; then n=10; else n=20; fi
-    node scripts/02-agents.mjs "$m" "$n" "r$r" 2>&1 | grep -E '^(seq|par|extra|batch|results)'
+    node scripts/02-agents.mjs "$m" "$n" "r$r" 2>&1 | grep --line-buffered -E '^(seq|par|extra|batch|results)'
   done
 done
