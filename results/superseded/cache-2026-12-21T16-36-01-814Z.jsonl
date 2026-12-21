@@ -1,0 +1,11 @@
+{"type":"cache","where":"new-branch","run":1,"first":{"ms":170.732,"hit":0,"read":1551},"second":{"ms":49.025,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:04.414Z"}
+{"type":"cache","where":"main","run":1,"first":{"ms":51.089,"hit":1551,"read":0},"second":{"ms":50.252,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:04.892Z"}
+{"type":"cache","where":"new-branch","run":2,"first":{"ms":159.129,"hit":0,"read":1551},"second":{"ms":48.061,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:10.375Z"}
+{"type":"cache","where":"main","run":2,"first":{"ms":60.999,"hit":1551,"read":0},"second":{"ms":55.101,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:10.848Z"}
+{"type":"cache","where":"new-branch","run":3,"first":{"ms":172.281,"hit":0,"read":1551},"second":{"ms":48.357,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:15.681Z"}
+{"type":"cache","where":"main","run":3,"first":{"ms":50.292,"hit":1551,"read":0},"second":{"ms":49.368,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:16.133Z"}
+{"type":"cache","where":"new-branch","run":4,"first":{"ms":170.494,"hit":0,"read":1551},"second":{"ms":48.741,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:21.798Z"}
+{"type":"cache","where":"main","run":4,"first":{"ms":51.092,"hit":1551,"read":0},"second":{"ms":50.33,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:22.229Z"}
+{"type":"cache","where":"new-branch","run":5,"first":{"ms":146.423,"hit":0,"read":1551},"second":{"ms":48.783,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:28.314Z"}
+{"type":"cache","where":"main","run":5,"first":{"ms":53.126,"hit":1551,"read":0},"second":{"ms":56.051,"hit":1551,"read":0},"stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:28.889Z"}
+{"type":"done","stamp":"12f4745c2314","commit":"c876a90","node":"v24.24.0","at":"2026-12-21T16:36:31.689Z"}

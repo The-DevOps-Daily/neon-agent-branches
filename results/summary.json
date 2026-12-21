@@ -1,0 +1,929 @@
+{
+  "stamp": "505ba05098be",
+  "files": [
+    "results/agents-par-2026-12-21T16-06-35-867Z.jsonl",
+    "results/agents-par-2026-12-21T16-11-24-718Z.jsonl",
+    "results/agents-par-2026-12-21T16-20-54-936Z.jsonl",
+    "results/agents-par-2026-12-21T16-25-29-218Z.jsonl",
+    "results/agents-par-2026-12-21T16-33-21-109Z.jsonl",
+    "results/agents-seq-2026-12-21T16-04-37-450Z.jsonl",
+    "results/agents-seq-2026-12-21T16-12-49-650Z.jsonl",
+    "results/agents-seq-2026-12-21T16-18-39-862Z.jsonl",
+    "results/agents-seq-2026-12-21T16-26-46-181Z.jsonl",
+    "results/agents-seq-2026-12-21T16-29-13-281Z.jsonl"
+  ],
+  "modes": {
+    "seq": {
+      "runs": 5,
+      "tasks": 50,
+      "errors": 0,
+      "passed": 40,
+      "discarded": 10,
+      "sqlstates": [
+        "23514"
+      ],
+      "metrics": {
+        "apiMs": {
+          "n": 50,
+          "median": 516,
+          "p90": 597,
+          "min": 450,
+          "max": 4164
+        },
+        "firstQueryMs": {
+          "n": 50,
+          "median": 1886,
+          "p90": 3551,
+          "min": 1337,
+          "max": 8436
+        },
+        "taskMs": {
+          "n": 50,
+          "median": 4383,
+          "p90": 9438,
+          "min": 371,
+          "max": 15682
+        },
+        "migrationMs": {
+          "n": 40,
+          "median": 4430,
+          "p90": 9134,
+          "min": 668,
+          "max": 13269
+        },
+        "testMs": {
+          "n": 40,
+          "median": 131,
+          "p90": 301,
+          "min": 94,
+          "max": 1173
+        },
+        "testWarmMs": {
+          "n": 40,
+          "median": 74,
+          "p90": 81,
+          "min": 69,
+          "max": 104
+        },
+        "compareMs": {
+          "n": 40,
+          "median": 1377,
+          "p90": 3835,
+          "min": 1207,
+          "max": 6578
+        },
+        "suspendMs": {
+          "n": 50,
+          "median": 1390,
+          "p90": 1623,
+          "min": 562,
+          "max": 7971
+        },
+        "coldFirstQueryMs": {
+          "n": 50,
+          "median": 925,
+          "p90": 2862,
+          "min": 832,
+          "max": 8430
+        },
+        "mergeMs": {
+          "n": 40,
+          "median": 520,
+          "p90": 544,
+          "min": 462,
+          "max": 1584
+        },
+        "mergeMigrationMs": {
+          "n": 40,
+          "median": 139,
+          "p90": 149,
+          "min": 133,
+          "max": 1229
+        },
+        "mergeQueueMs": {
+          "n": 40,
+          "median": 0,
+          "p90": 0,
+          "min": 0,
+          "max": 0
+        },
+        "deleteApiMs": {
+          "n": 50,
+          "median": 338,
+          "p90": 577,
+          "min": 290,
+          "max": 2462
+        },
+        "deleteGoneMs": {
+          "n": 50,
+          "median": 608,
+          "p90": 870,
+          "min": 543,
+          "max": 4828
+        },
+        "deleteOpsMs": {
+          "n": 50,
+          "median": 2501,
+          "p90": 3361,
+          "min": 1905,
+          "max": 6676
+        },
+        "lifecycleMs": {
+          "n": 50,
+          "median": 13286,
+          "p90": 20708,
+          "min": 6207,
+          "max": 48755
+        }
+      },
+      "perRunMedians": {
+        "apiMs": {
+          "values": [
+            504,
+            528,
+            513,
+            488,
+            524
+          ],
+          "min": 488,
+          "max": 528
+        },
+        "firstQueryMs": {
+          "values": [
+            1873,
+            1864,
+            1883,
+            1928,
+            3220
+          ],
+          "min": 1864,
+          "max": 3220
+        },
+        "taskMs": {
+          "values": [
+            3777,
+            2257,
+            4400,
+            5534,
+            9357
+          ],
+          "min": 2257,
+          "max": 9357
+        },
+        "migrationMs": {
+          "values": [
+            3229,
+            1850,
+            4062,
+            5172,
+            8955
+          ],
+          "min": 1850,
+          "max": 8955
+        },
+        "testMs": {
+          "values": [
+            196,
+            117,
+            100,
+            108,
+            126
+          ],
+          "min": 100,
+          "max": 196
+        },
+        "testWarmMs": {
+          "values": [
+            74,
+            73,
+            76,
+            73,
+            83
+          ],
+          "min": 73,
+          "max": 83
+        },
+        "compareMs": {
+          "values": [
+            1268,
+            1534,
+            1340,
+            1743,
+            3123
+          ],
+          "min": 1268,
+          "max": 3123
+        },
+        "suspendMs": {
+          "values": [
+            1409,
+            1330,
+            1398,
+            1393,
+            1364
+          ],
+          "min": 1330,
+          "max": 1409
+        },
+        "coldFirstQueryMs": {
+          "values": [
+            886,
+            939,
+            1109,
+            927,
+            1440
+          ],
+          "min": 886,
+          "max": 1440
+        },
+        "mergeMs": {
+          "values": [
+            504,
+            516,
+            528,
+            498,
+            539
+          ],
+          "min": 498,
+          "max": 539
+        },
+        "mergeMigrationMs": {
+          "values": [
+            140,
+            138,
+            140,
+            137,
+            142
+          ],
+          "min": 137,
+          "max": 142
+        },
+        "mergeQueueMs": {
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "max": 0
+        },
+        "deleteApiMs": {
+          "values": [
+            334,
+            335,
+            345,
+            339,
+            456
+          ],
+          "min": 334,
+          "max": 456
+        },
+        "deleteGoneMs": {
+          "values": [
+            617,
+            599,
+            604,
+            602,
+            748
+          ],
+          "min": 599,
+          "max": 748
+        },
+        "deleteOpsMs": {
+          "values": [
+            2446,
+            2485,
+            2509,
+            2478,
+            3287
+          ],
+          "min": 2446,
+          "max": 3287
+        },
+        "lifecycleMs": {
+          "values": [
+            12562,
+            11888,
+            13462,
+            14659,
+            20256
+          ],
+          "min": 11888,
+          "max": 20256
+        }
+      },
+      "failures": [],
+      "compareRefused": 0,
+      "firstErrors": [],
+      "firstQueryRetries": 0,
+      "createRefused": 0,
+      "deleteRefused": 0,
+      "batchWallMs": {
+        "n": 5,
+        "median": 132729,
+        "p90": 205078,
+        "min": 115275,
+        "max": 245379
+      },
+      "batchChecks": [
+        {
+          "run": "r1",
+          "mergedTables": 8,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {}
+        },
+        {
+          "run": "r2",
+          "mergedTables": 8,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {}
+        },
+        {
+          "run": "r3",
+          "mergedTables": 8,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {}
+        },
+        {
+          "run": "r4",
+          "mergedTables": 8,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {}
+        },
+        {
+          "run": "r5",
+          "mergedTables": 8,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {}
+        }
+      ]
+    },
+    "par": {
+      "runs": 5,
+      "tasks": 100,
+      "errors": 7,
+      "passed": 68,
+      "discarded": 25,
+      "sqlstates": [
+        "23514"
+      ],
+      "metrics": {
+        "apiMs": {
+          "n": 100,
+          "median": 8263,
+          "p90": 17245,
+          "min": 631,
+          "max": 18924
+        },
+        "firstQueryMs": {
+          "n": 100,
+          "median": 17573,
+          "p90": 21197,
+          "min": 8543,
+          "max": 22038
+        },
+        "taskMs": {
+          "n": 100,
+          "median": 2680,
+          "p90": 12504,
+          "min": 362,
+          "max": 15373
+        },
+        "migrationMs": {
+          "n": 75,
+          "median": 5426,
+          "p90": 11882,
+          "min": 570,
+          "max": 14478
+        },
+        "testMs": {
+          "n": 75,
+          "median": 118,
+          "p90": 259,
+          "min": 92,
+          "max": 520
+        },
+        "testWarmMs": {
+          "n": 75,
+          "median": 73,
+          "p90": 85,
+          "min": 68,
+          "max": 100
+        },
+        "compareMs": {
+          "n": 68,
+          "median": 2873,
+          "p90": 4435,
+          "min": 1291,
+          "max": 8290
+        },
+        "suspendMs": {
+          "n": 100,
+          "median": 1595,
+          "p90": 2539,
+          "min": 689,
+          "max": 3456
+        },
+        "coldFirstQueryMs": {
+          "n": 93,
+          "median": 3273,
+          "p90": 5981,
+          "min": 1090,
+          "max": 8430
+        },
+        "mergeMs": {
+          "n": 68,
+          "median": 502,
+          "p90": 657,
+          "min": 462,
+          "max": 1248
+        },
+        "mergeMigrationMs": {
+          "n": 68,
+          "median": 138,
+          "p90": 155,
+          "min": 133,
+          "max": 247
+        },
+        "mergeQueueMs": {
+          "n": 68,
+          "median": 1711,
+          "p90": 2443,
+          "min": 0,
+          "max": 2824
+        },
+        "deleteApiMs": {
+          "n": 93,
+          "median": 341,
+          "p90": 404,
+          "min": 292,
+          "max": 640
+        },
+        "deleteGoneMs": {
+          "n": 93,
+          "median": 615,
+          "p90": 725,
+          "min": 548,
+          "max": 962
+        },
+        "deleteOpsMs": {
+          "n": 93,
+          "median": 6500,
+          "p90": 9848,
+          "min": 2386,
+          "max": 12089
+        },
+        "lifecycleMs": {
+          "n": 93,
+          "median": 80096,
+          "p90": 81760,
+          "min": 73268,
+          "max": 82340
+        }
+      },
+      "perRunMedians": {
+        "apiMs": {
+          "values": [
+            8893,
+            7832,
+            7728,
+            8562,
+            8213
+          ],
+          "min": 7728,
+          "max": 8893
+        },
+        "firstQueryMs": {
+          "values": [
+            18426,
+            17918,
+            18066,
+            17060,
+            18536
+          ],
+          "min": 17060,
+          "max": 18536
+        },
+        "taskMs": {
+          "values": [
+            5602,
+            12534,
+            6289,
+            1207,
+            1544
+          ],
+          "min": 1207,
+          "max": 12534
+        },
+        "migrationMs": {
+          "values": [
+            5062,
+            11904,
+            5887,
+            694,
+            999
+          ],
+          "min": 694,
+          "max": 11904
+        },
+        "testMs": {
+          "values": [
+            204,
+            224,
+            102,
+            97,
+            102
+          ],
+          "min": 97,
+          "max": 224
+        },
+        "testWarmMs": {
+          "values": [
+            71,
+            73,
+            75,
+            72,
+            75
+          ],
+          "min": 71,
+          "max": 75
+        },
+        "compareMs": {
+          "values": [
+            2411,
+            3303,
+            3166,
+            4437,
+            2438
+          ],
+          "min": 2411,
+          "max": 4437
+        },
+        "suspendMs": {
+          "values": [
+            1582,
+            1729,
+            1557,
+            1566,
+            1553
+          ],
+          "min": 1553,
+          "max": 1729
+        },
+        "coldFirstQueryMs": {
+          "values": [
+            4151,
+            2100,
+            3746,
+            2836,
+            3784
+          ],
+          "min": 2100,
+          "max": 4151
+        },
+        "mergeMs": {
+          "values": [
+            521,
+            496,
+            525,
+            485,
+            506
+          ],
+          "min": 485,
+          "max": 525
+        },
+        "mergeMigrationMs": {
+          "values": [
+            138,
+            137,
+            137,
+            138,
+            140
+          ],
+          "min": 137,
+          "max": 140
+        },
+        "mergeQueueMs": {
+          "values": [
+            1810,
+            1215,
+            2116,
+            756,
+            2004
+          ],
+          "min": 756,
+          "max": 2116
+        },
+        "deleteApiMs": {
+          "values": [
+            343,
+            348,
+            342,
+            343,
+            335
+          ],
+          "min": 335,
+          "max": 348
+        },
+        "deleteGoneMs": {
+          "values": [
+            611,
+            617,
+            639,
+            615,
+            594
+          ],
+          "min": 594,
+          "max": 639
+        },
+        "deleteOpsMs": {
+          "values": [
+            6828,
+            6323,
+            6697,
+            6219,
+            6480
+          ],
+          "min": 6219,
+          "max": 6828
+        },
+        "lifecycleMs": {
+          "values": [
+            80748,
+            81904,
+            80032,
+            73977,
+            73557
+          ],
+          "min": 73557,
+          "max": 81904
+        }
+      },
+      "failures": [
+        {
+          "run": "r2",
+          "i": 18,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        },
+        {
+          "run": "r2",
+          "i": 17,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        },
+        {
+          "run": "r2",
+          "i": 9,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        },
+        {
+          "run": "r4",
+          "i": 19,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        },
+        {
+          "run": "r4",
+          "i": 18,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        },
+        {
+          "run": "r4",
+          "i": 2,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        },
+        {
+          "run": "r4",
+          "i": 14,
+          "error": "GET compare_schema 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+          "cleanedUp": true
+        }
+      ],
+      "compareRefused": 0,
+      "firstErrors": [],
+      "firstQueryRetries": 0,
+      "createRefused": 119,
+      "deleteRefused": 0,
+      "batchWallMs": {
+        "n": 5,
+        "median": 80402,
+        "p90": 81858,
+        "min": 74042,
+        "max": 82343
+      },
+      "batchChecks": [
+        {
+          "run": "r1",
+          "mergedTables": 15,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {
+            "423": 28
+          }
+        },
+        {
+          "run": "r2",
+          "mergedTables": 12,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {
+            "423": 21
+          }
+        },
+        {
+          "run": "r3",
+          "mergedTables": 15,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {
+            "423": 31
+          }
+        },
+        {
+          "run": "r4",
+          "mergedTables": 11,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {
+            "423": 20
+          }
+        },
+        {
+          "run": "r5",
+          "mergedTables": 15,
+          "badConstraints": 0,
+          "orders": 200000,
+          "branchesLeft": 1,
+          "refused": {
+            "423": 27
+          }
+        }
+      ],
+      "readyMs": {
+        "n": 5,
+        "median": 28399,
+        "p90": 31633,
+        "min": 21563,
+        "max": 33776
+      },
+      "extraAgent": [
+        {
+          "run": "r1",
+          "created": true,
+          "apiMs": 542,
+          "firstQuery": false,
+          "queryError": "no answer after 58 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."
+        },
+        {
+          "run": "r2",
+          "created": true,
+          "apiMs": 546,
+          "firstQuery": false,
+          "queryError": "no answer after 59 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."
+        },
+        {
+          "run": "r3",
+          "created": true,
+          "apiMs": 603,
+          "firstQuery": false,
+          "queryError": "no answer after 60 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."
+        },
+        {
+          "run": "r4",
+          "created": true,
+          "apiMs": 515,
+          "firstQuery": false,
+          "queryError": "no answer after 60 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."
+        },
+        {
+          "run": "r5",
+          "created": true,
+          "apiMs": 537,
+          "firstQuery": false,
+          "queryError": "no answer after 61 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again."
+        }
+      ]
+    }
+  },
+  "limit": [
+    {
+      "type": "limit",
+      "activeAgentComputes": 18,
+      "compareSchema": "ok",
+      "extraCreate": "ok",
+      "extraQuery": "ok",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:08:54.778Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 19,
+      "compareSchema": "ok",
+      "extraCreate": "ok",
+      "extraQuery": "no answer after 41 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again.",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:09:59.439Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 20,
+      "compareSchema": "GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 422: {\"code\":\"ACTIVE_ENDPOINTS_LIMIT_EXCEEDED\",\"message\":\"active endpoints limit exceeded\"}",
+      "extraCreate": "ok",
+      "extraQuery": "no answer after 39 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again.",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:11:14.733Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 18,
+      "compareSchema": "GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 408: {\"code\":\"\",\"message\":\"unknown error\"}",
+      "extraCreate": "ok",
+      "extraQuery": "ok",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:15:50.467Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 19,
+      "compareSchema": "ok",
+      "extraCreate": "ok",
+      "extraQuery": "no answer after 40 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again.",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:17:23.051Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 20,
+      "compareSchema": "GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 422: {\"code\":\"ACTIVE_ENDPOINTS_LIMIT_EXCEEDED\",\"message\":\"active endpoints limit exceeded\"}",
+      "extraCreate": "ok",
+      "extraQuery": "no answer after 40 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again.",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:18:30.352Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 18,
+      "compareSchema": "ok",
+      "extraCreate": "ok",
+      "extraQuery": "ok",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:22:56.526Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 19,
+      "compareSchema": "ok",
+      "extraCreate": "ok",
+      "extraQuery": "no answer after 40 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again.",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:23:58.615Z"
+    },
+    {
+      "type": "limit",
+      "activeAgentComputes": 20,
+      "compareSchema": "GET /projects/holy-resonance-01941534/branches/br-…/compare_schema?base_branch_id=br-…&db_name=neondb 422: {\"code\":\"ACTIVE_ENDPOINTS_LIMIT_EXCEEDED\",\"message\":\"active endpoints limit exceeded\"}",
+      "extraCreate": "ok",
+      "extraQuery": "no answer after 41 attempts: You have exceeded the limit of concurrently active endpoints. Please suspend some endpoints and try again.",
+      "stamp": "505ba05098be",
+      "commit": "c876a90",
+      "node": "v24.24.0",
+      "at": "2026-12-21T16:25:19.626Z"
+    }
+  ]
+}
