@@ -113,6 +113,7 @@ max, per-run medians) and [`results/cost.md`](results/cost.md). Five runs on
 - API calls refused with 423 (another operation holds the project), 429 or
   503 are retried after 0.25 to 1 second, and counted. Their wait is part of
   the create and delete times, because an agent waits for it too.
+- Neon's meter for the whole session (all runs, probes and main), read from the project at about 17:10 UTC on 21 December 2026: `compute_time_seconds` 7,886 and `active_time_seconds` 21,184. If the first is CU-seconds, the session's compute was about 2.2 CU-hours, under $0.50 at Scale's price.
 - One region (AWS `eu-central-1`), one day, from a client outside AWS in
   Europe, with `node-postgres` on direct connections. Our organization is on the
   Scale plan.
