@@ -1,7 +1,9 @@
 // One run of the agent-task lifecycle on Neon: each task gets its own branch of main,
-// runs a migration and its tests there, goes quiet while the pull request waits,
-// comes back for one more query, then is merged into main or thrown away, and its
-// branch is deleted.
+// runs a migration and its tests there, goes quiet while the pull request waits (its
+// compute suspended, the reviewer's schema diff made), comes back for one more query,
+// then is merged into main or thrown away, and its branch is deleted.
+// In par mode the agents move through these phases together (a barrier after the
+// task, the suspend and the diff), so one phase's API calls do not mix with another's.
 //   seq: N tasks one after another.  par: N tasks at the same time.
 // In par mode, once every agent has finished its task, the script also tries an
 // extra agent (N+1) while all N computes are still running, to see the project's
@@ -41,6 +43,7 @@ function barrier(n) {
 
 const allWorked = barrier(mode === "par" ? N : 1);
 const allSuspended = barrier(mode === "par" ? N : 1);
+const allDiffed = barrier(mode === "par" ? N : 1);
 // In par mode the agents hold here until the extra-agent probe is done, so all N
 // computes are still running while it runs.
 let openGate;
@@ -50,32 +53,22 @@ if (mode === "seq") openGate();
 async function agent(i) {
   const tag = tagOf(i);
   const rec = { type: "task", mode, i, kind: kindOf(i) };
-  const passed = { worked: false, suspended: false };
+  const arrived = new Set();
+  const step = async (b) => (arrived.add(b), b.wait());
+  let b = null;
   try {
-    const b = await createAgentBranch(api, project, `agent/${tag}`);
-    Object.assign(rec, { apiMs: b.apiMs, firstQueryMs: b.firstQueryMs, attempts: b.attempts, createRefused: b.refused });
+    b = await createAgentBranch(api, project, `agent/${tag}`);
+    Object.assign(rec, { apiMs: b.apiMs, firstQueryMs: b.firstQueryMs, attempts: b.attempts, firstError: b.firstError, createRefused: b.refused });
     Object.assign(rec, await runTask(b.uri, rec.kind, tag));
-    // The schema diff for the pull request. It can be refused while the project is at
-    // its limit of active computes; then the agent asks again once its compute is suspended.
-    if (rec.passed) {
-      try {
-        Object.assign(rec, await compareSchema(api, project, b.branchId));
-      } catch (e) {
-        rec.compareError = JSON.parse(e.message.slice(e.message.indexOf("{")) || "{}").code ?? `HTTP ${e.status}`;
-      }
-    }
     rec.readyToWorkDoneMs = now() - b.t0;
-    passed.worked = true;
-    await allWorked.wait();
+    await step(allWorked);
     await gate;
-    // The pull request waits for review: the agent's compute is suspended.
+    // The agent opens its pull request and waits for review: its compute is suspended.
     rec.suspendMs = await suspendAndWait(api, project, b.endpointId);
-    passed.suspended = true;
-    await allSuspended.wait();
-    if (rec.compareError) {
-      const c = await compareSchema(api, project, b.branchId);
-      Object.assign(rec, { compareRetryMs: c.compareMs, diffAddedLines: c.diffAddedLines });
-    }
+    await step(allSuspended);
+    // The reviewer's schema diff, made while the agent's compute is suspended.
+    if (rec.passed) Object.assign(rec, await compareSchema(api, project, b.branchId));
+    await step(allDiffed);
     // The agent comes back (a review comment), and its first query wakes the compute.
     Object.assign(rec, await coldQuery(b.uri));
     if (rec.passed) Object.assign(rec, await mergeToMain(project, tag));
@@ -85,11 +78,12 @@ async function agent(i) {
   } catch (e) {
     rec.ok = false;
     rec.error = String(e.message).replace(/"request_id":"[^"]+",?/, "").slice(0, 300);
-    if (!passed.worked) allWorked.arrive();
-    if (!passed.suspended) allSuspended.arrive();
+    for (const x of [allWorked, allSuspended, allDiffed]) if (!arrived.has(x)) x.arrive();
+    // A failed task still deletes its branch.
+    if (b) rec.cleanedUp = await deleteBranch(api, project, b.branchId).then(() => true, () => false);
   }
   out.write(rec);
-  console.log(`${mode} ${i}: ${rec.ok ? `first query ${Math.round(rec.firstQueryMs)} ms, ${rec.passed ? "merged" : "discarded " + rec.sqlstate}${rec.compareError ? ", diff after suspend" : ""}` : rec.error}`);
+  console.log(`${mode} ${i}: ${rec.ok ? `first query ${Math.round(rec.firstQueryMs)} ms, ${rec.passed ? "merged" : "discarded " + rec.sqlstate}` : rec.error}`);
   return rec;
 }
 

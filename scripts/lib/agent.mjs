@@ -24,7 +24,7 @@ export async function createAgentBranch(api, project, name) {
   const apiMs = now() - t0;
   const uri = res.connection_uris[0].connection_uri;
   const fq = await firstQuery(uri);
-  return { t0, apiMs, firstQueryMs: now() - t0, attempts: fq.attempts, refused: stats, branchId: res.branch.id, endpointId: res.endpoints[0].id, uri };
+  return { t0, apiMs, firstQueryMs: now() - t0, attempts: fq.attempts, firstError: fq.firstError, refused: stats, branchId: res.branch.id, endpointId: res.endpoints[0].id, uri };
 }
 
 // The agent's work: one migration and its tests, in one transaction on its own branch.
@@ -56,12 +56,25 @@ export async function runTask(uri, kind, tag) {
   }
 }
 
-// The schema diff a reviewer would read in the pull request.
+// The schema diff a reviewer would read in the pull request. Neon needs a free slot
+// under the project's limit of active computes to produce it; while the project is at
+// the limit it answers 422 ACTIVE_ENDPOINTS_LIMIT_EXCEEDED, and we ask again.
 export async function compareSchema(api, project, branchId) {
   const t0 = now();
-  const r = await api("GET", `/projects/${project.id}/branches/${branchId}/compare_schema?base_branch_id=${project.mainBranchId}&db_name=neondb`);
+  let refused = 0;
+  let r;
+  for (;;) {
+    try {
+      r = await api("GET", `/projects/${project.id}/branches/${branchId}/compare_schema?base_branch_id=${project.mainBranchId}&db_name=neondb`);
+      break;
+    } catch (e) {
+      if (e.status !== 422 || !e.message.includes("ACTIVE_ENDPOINTS_LIMIT_EXCEEDED") || now() - t0 > 120000) throw e;
+      refused++;
+      await sleep(1000);
+    }
+  }
   const added = r.diff.split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++")).length;
-  return { compareMs: now() - t0, diffAddedLines: added };
+  return { compareMs: now() - t0, compareRefused: refused, diffAddedLines: added };
 }
 
 export async function suspendAndWait(api, project, endpointId) {

@@ -19,13 +19,15 @@ export async function firstQuery(uri, { timeoutMs = 120000 } = {}) {
   const t = now();
   let attempts = 0;
   let lastErr;
+  let firstErr = null;
   while (now() - t < timeoutMs) {
     attempts++;
     try {
       await withClient(uri, (c) => c.query("SELECT 1"));
-      return { ms: now() - t, attempts };
+      return { ms: now() - t, attempts, firstError: firstErr };
     } catch (e) {
       lastErr = e;
+      firstErr ??= String(e.message).replace(/ep-[a-z0-9-]+/g, "ep-…").slice(0, 160);
       await sleep(250);
     }
   }
