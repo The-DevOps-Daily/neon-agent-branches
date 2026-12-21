@@ -39,7 +39,11 @@ function barrier(n) {
 
 const allWorked = barrier(mode === "par" ? N : 1);
 const allSuspended = barrier(mode === "par" ? N : 1);
-let extra = null;
+// In par mode the agents hold here until the extra-agent probe is done, so all N
+// computes are still running while it runs.
+let openGate;
+const gate = new Promise((r) => (openGate = r));
+if (mode === "seq") openGate();
 
 async function agent(i) {
   const tag = tagOf(i);
@@ -51,6 +55,7 @@ async function agent(i) {
     if (rec.passed) Object.assign(rec, await compareSchema(api, project, b.branchId));
     rec.readyToWorkDoneMs = now() - b.t0;
     await allWorked.wait();
+    await gate;
     // The pull request waits for review: the agent's compute is suspended.
     rec.suspendMs = await suspendAndWait(api, project, b.endpointId);
     await allSuspended.wait();
@@ -113,8 +118,9 @@ let tasks;
 if (mode === "par") {
   const run = Promise.all(Array.from({ length: N }, (_, k) => agent(k + 1)));
   await Promise.race([allWorked.promise, run]);
-  const readyMs = now() - t0;
-  extra = await extraAgent();
+  const readyMs = now() - t0; // every agent has finished its task
+  await extraAgent();
+  openGate();
   out.write({ type: "batch-ready", readyMs });
   tasks = await run;
 } else {
