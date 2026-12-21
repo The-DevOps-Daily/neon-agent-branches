@@ -28,19 +28,31 @@ export async function createAgentBranch(api, project, name) {
 }
 
 // The agent's work: one migration and its tests, in one transaction on its own branch.
+// The test query runs twice; the second run shows the same query with a warm cache.
 export async function runTask(uri, kind, tag) {
   const t0 = now();
+  const r = { migrationMs: null, testMs: null, testWarmMs: null };
   try {
     const ok = await withClient(uri, async (c) => {
       await c.query("BEGIN");
+      let t = now();
       await c.query(sql(kind === "ok" ? "task-ok.sql" : "task-bad.sql", tag));
-      const r = kind === "ok" ? (await c.query(sql("task-ok-test.sql", tag))).rows[0].ok : true;
+      r.migrationMs = now() - t;
+      let pass = true;
+      if (kind === "ok") {
+        t = now();
+        pass = (await c.query(sql("task-ok-test.sql", tag))).rows[0].ok;
+        r.testMs = now() - t;
+        t = now();
+        await c.query(sql("task-ok-test.sql", tag));
+        r.testWarmMs = now() - t;
+      }
       await c.query("COMMIT");
-      return r;
+      return pass;
     });
-    return { taskMs: now() - t0, passed: ok === true, sqlstate: null };
+    return { taskMs: now() - t0, ...r, passed: ok === true, sqlstate: null };
   } catch (e) {
-    return { taskMs: now() - t0, passed: false, sqlstate: e.code ?? "error" };
+    return { taskMs: now() - t0, ...r, passed: false, sqlstate: e.code ?? "error" };
   }
 }
 
@@ -98,12 +110,15 @@ export function mergeToMain(project, tag) {
   const queued = now();
   const job = mergeChain.then(async () => {
     const t0 = now();
+    let mergeMigrationMs;
     await withClient(project.mainUri, async (c) => {
       await c.query("BEGIN");
+      const t = now();
       await c.query(sql("task-ok.sql", tag));
+      mergeMigrationMs = now() - t;
       await c.query("COMMIT");
     });
-    return { mergeMs: now() - t0, mergeQueueMs: t0 - queued };
+    return { mergeMs: now() - t0, mergeMigrationMs, mergeQueueMs: t0 - queued };
   });
   mergeChain = job.catch(() => {});
   return job;

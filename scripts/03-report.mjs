@@ -1,0 +1,70 @@
+// Medians and spread from the result files, written to results/summary.json and
+// results/summary.md. Refuses files from more than one code stamp, and files that
+// did not end with a "done" record.
+// Usage: node scripts/03-report.mjs results/agents-*.jsonl
+import { readFileSync, writeFileSync } from "node:fs";
+
+const files = process.argv.slice(2).filter((f) => f.endsWith(".jsonl"));
+const recs = [];
+const stamps = new Set();
+for (const f of files) {
+  const lines = readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  if (lines.at(-1).type !== "done") throw new Error(`${f} did not finish`);
+  const cfg = lines.find((l) => l.type === "config");
+  for (const l of lines) {
+    stamps.add(l.stamp);
+    recs.push({ ...l, run: cfg.label, file: f });
+  }
+}
+if (stamps.size !== 1) throw new Error(`mixed code stamps: ${[...stamps].join(", ")}`);
+
+const q = (xs, p) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const i = (s.length - 1) * p;
+  return s[Math.floor(i)] + (s[Math.ceil(i)] - s[Math.floor(i)]) * (i - Math.floor(i));
+};
+const r0 = (x) => Math.round(x);
+const stat = (xs) => (xs.length ? { n: xs.length, median: r0(q(xs, 0.5)), p90: r0(q(xs, 0.9)), min: r0(Math.min(...xs)), max: r0(Math.max(...xs)) } : null);
+
+const METRICS = ["apiMs", "firstQueryMs", "taskMs", "migrationMs", "testMs", "testWarmMs", "compareMs", "suspendMs", "coldFirstQueryMs", "mergeMs", "mergeMigrationMs", "mergeQueueMs", "deleteApiMs", "deleteGoneMs", "deleteOpsMs", "lifecycleMs"];
+const summary = { stamp: [...stamps][0], files: files.map((f) => f.replace(/^.*results\//, "results/")), modes: {} };
+for (const mode of ["seq", "par"]) {
+  const tasks = recs.filter((r) => r.type === "task" && r.mode === mode);
+  const runs = [...new Set(tasks.map((t) => t.run))].sort();
+  const ok = tasks.filter((t) => t.ok);
+  const m = { runs: runs.length, tasks: tasks.length, errors: tasks.length - ok.length, passed: ok.filter((t) => t.passed).length, discarded: ok.filter((t) => !t.passed).length, sqlstates: [...new Set(ok.filter((t) => !t.passed).map((t) => t.sqlstate))], metrics: {}, perRunMedians: {} };
+  for (const k of METRICS) {
+    m.metrics[k] = stat(ok.map((t) => t[k]).filter((x) => typeof x === "number"));
+    const meds = runs.map((r) => ok.filter((t) => t.run === r).map((t) => t[k]).filter((x) => typeof x === "number")).filter((xs) => xs.length).map((xs) => r0(q(xs, 0.5)));
+    m.perRunMedians[k] = meds.length ? { values: meds, min: Math.min(...meds), max: Math.max(...meds) } : null;
+  }
+  m.firstQueryRetries = ok.filter((t) => t.attempts > 1).length;
+  m.createRefused = ok.reduce((a, t) => a + Object.values(t.createRefused ?? {}).reduce((x, y) => x + y, 0), 0);
+  m.deleteRefused = ok.reduce((a, t) => a + Object.values(t.deleteRefused ?? {}).reduce((x, y) => x + y, 0), 0);
+  const batches = recs.filter((r) => r.type === "batch" && r.mode === mode);
+  m.batchWallMs = stat(batches.map((b) => b.wallMs));
+  m.batchChecks = batches.map((b) => ({ run: b.run, ...b.mainCheck, branchesLeft: b.branchesLeft, refused: b.refused }));
+  if (mode === "par") {
+    m.readyMs = stat(recs.filter((r) => r.type === "batch-ready").map((b) => b.readyMs));
+    m.extraAgent = recs.filter((r) => r.type === "extra").map(({ run, created, apiMs, firstQuery, queryError, status, error, leftBranch }) => ({ run, created, apiMs: apiMs && r0(apiMs), firstQuery, queryError, status, error, leftBranch }));
+  }
+  summary.modes[mode] = m;
+}
+writeFileSync("results/summary.json", JSON.stringify(summary, null, 2) + "\n");
+
+const s = (x) => (x == null ? "-" : (x / 1000).toFixed(2));
+let md = `# Summary\n\nCode stamp \`${summary.stamp}\`, ${files.length} result files. Times in seconds: median, 90th percentile, min to max over all tasks, and the range of the per-run medians.\n\n`;
+for (const mode of ["seq", "par"]) {
+  const m = summary.modes[mode];
+  md += `## ${mode === "seq" ? "One task at a time" : "20 tasks at once"} (${m.runs} runs, ${m.tasks} tasks, ${m.passed} merged, ${m.discarded} discarded, ${m.errors} errors)\n\n| Step | median | p90 | min to max | per-run medians |\n| --- | ---: | ---: | ---: | ---: |\n`;
+  for (const k of METRICS) {
+    const v = m.metrics[k];
+    const pr = m.perRunMedians[k];
+    if (v) md += `| ${k} | ${s(v.median)} | ${s(v.p90)} | ${s(v.min)} to ${s(v.max)} | ${s(pr.min)} to ${s(pr.max)} |\n`;
+  }
+  md += `\nBatch wall time: median ${s(m.batchWallMs.median)} s (${s(m.batchWallMs.min)} to ${s(m.batchWallMs.max)}). First-query retries: ${m.firstQueryRetries}. Refused API calls (423/429/503) on create: ${m.createRefused}, on delete: ${m.deleteRefused}.\n\n`;
+  if (m.readyMs) md += `All 20 agents done with their task: median ${s(m.readyMs.median)} s (${s(m.readyMs.min)} to ${s(m.readyMs.max)}).\n\n`;
+  if (m.extraAgent) md += `Agent 21, started while 20 agent computes were running:\n\n${m.extraAgent.map((e) => `- ${e.run}: created ${e.created}, first query ${e.firstQuery}${e.queryError ? `: ${e.queryError}` : ""}${e.error ? `: ${e.error}` : ""}`).join("\n")}\n\n`;
+}
+writeFileSync("results/summary.md", md);
+console.log(md);
