@@ -30,11 +30,13 @@ out.write({ type: "config", mode, n: N, label, region: project.region, compute: 
 const kindOf = (i) => (i % 4 === 0 ? "bad" : "ok");
 const tagOf = (i) => `${mode}_${label}_${String(i).padStart(2, "0")}`.toLowerCase();
 
+// A barrier for the par agents. An agent that fails still arrives, so the others go on.
 function barrier(n) {
   let count = 0;
   let release;
   const p = new Promise((r) => (release = r));
-  return { wait: () => (++count === n && release(), p), promise: p };
+  const arrive = () => ++count === n && release();
+  return { wait: () => (arrive(), p), arrive, promise: p };
 }
 
 const allWorked = barrier(mode === "par" ? N : 1);
@@ -48,17 +50,32 @@ if (mode === "seq") openGate();
 async function agent(i) {
   const tag = tagOf(i);
   const rec = { type: "task", mode, i, kind: kindOf(i) };
+  const passed = { worked: false, suspended: false };
   try {
     const b = await createAgentBranch(api, project, `agent/${tag}`);
     Object.assign(rec, { apiMs: b.apiMs, firstQueryMs: b.firstQueryMs, attempts: b.attempts, createRefused: b.refused });
     Object.assign(rec, await runTask(b.uri, rec.kind, tag));
-    if (rec.passed) Object.assign(rec, await compareSchema(api, project, b.branchId));
+    // The schema diff for the pull request. It can be refused while the project is at
+    // its limit of active computes; then the agent asks again once its compute is suspended.
+    if (rec.passed) {
+      try {
+        Object.assign(rec, await compareSchema(api, project, b.branchId));
+      } catch (e) {
+        rec.compareError = JSON.parse(e.message.slice(e.message.indexOf("{")) || "{}").code ?? `HTTP ${e.status}`;
+      }
+    }
     rec.readyToWorkDoneMs = now() - b.t0;
+    passed.worked = true;
     await allWorked.wait();
     await gate;
     // The pull request waits for review: the agent's compute is suspended.
     rec.suspendMs = await suspendAndWait(api, project, b.endpointId);
+    passed.suspended = true;
     await allSuspended.wait();
+    if (rec.compareError) {
+      const c = await compareSchema(api, project, b.branchId);
+      Object.assign(rec, { compareRetryMs: c.compareMs, diffAddedLines: c.diffAddedLines });
+    }
     // The agent comes back (a review comment), and its first query wakes the compute.
     Object.assign(rec, await coldQuery(b.uri));
     if (rec.passed) Object.assign(rec, await mergeToMain(project, tag));
@@ -67,10 +84,12 @@ async function agent(i) {
     rec.ok = true;
   } catch (e) {
     rec.ok = false;
-    rec.error = String(e.message).slice(0, 300);
+    rec.error = String(e.message).replace(/"request_id":"[^"]+",?/, "").slice(0, 300);
+    if (!passed.worked) allWorked.arrive();
+    if (!passed.suspended) allSuspended.arrive();
   }
   out.write(rec);
-  console.log(`${mode} ${i}: ${rec.ok ? `first query ${Math.round(rec.firstQueryMs)} ms, ${rec.passed ? "merged" : "discarded " + rec.sqlstate}` : rec.error}`);
+  console.log(`${mode} ${i}: ${rec.ok ? `first query ${Math.round(rec.firstQueryMs)} ms, ${rec.passed ? "merged" : "discarded " + rec.sqlstate}${rec.compareError ? ", diff after suspend" : ""}` : rec.error}`);
   return rec;
 }
 

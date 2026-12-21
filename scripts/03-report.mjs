@@ -26,7 +26,7 @@ const q = (xs, p) => {
 const r0 = (x) => Math.round(x);
 const stat = (xs) => (xs.length ? { n: xs.length, median: r0(q(xs, 0.5)), p90: r0(q(xs, 0.9)), min: r0(Math.min(...xs)), max: r0(Math.max(...xs)) } : null);
 
-const METRICS = ["apiMs", "firstQueryMs", "taskMs", "migrationMs", "testMs", "testWarmMs", "compareMs", "suspendMs", "coldFirstQueryMs", "mergeMs", "mergeMigrationMs", "mergeQueueMs", "deleteApiMs", "deleteGoneMs", "deleteOpsMs", "lifecycleMs"];
+const METRICS = ["apiMs", "firstQueryMs", "taskMs", "migrationMs", "testMs", "testWarmMs", "compareMs", "compareRetryMs", "suspendMs", "coldFirstQueryMs", "mergeMs", "mergeMigrationMs", "mergeQueueMs", "deleteApiMs", "deleteGoneMs", "deleteOpsMs", "lifecycleMs"];
 const summary = { stamp: [...stamps][0], files: files.map((f) => f.replace(/^.*results\//, "results/")), modes: {} };
 for (const mode of ["seq", "par"]) {
   const tasks = recs.filter((r) => r.type === "task" && r.mode === mode);
@@ -38,6 +38,7 @@ for (const mode of ["seq", "par"]) {
     const meds = runs.map((r) => ok.filter((t) => t.run === r).map((t) => t[k]).filter((x) => typeof x === "number")).filter((xs) => xs.length).map((xs) => r0(q(xs, 0.5)));
     m.perRunMedians[k] = meds.length ? { values: meds, min: Math.min(...meds), max: Math.max(...meds) } : null;
   }
+  m.compareErrors = ok.reduce((a, t) => (t.compareError ? { ...a, [t.compareError]: (a[t.compareError] ?? 0) + 1 } : a), {});
   m.firstQueryRetries = ok.filter((t) => t.attempts > 1).length;
   m.createRefused = ok.reduce((a, t) => a + Object.values(t.createRefused ?? {}).reduce((x, y) => x + y, 0), 0);
   m.deleteRefused = ok.reduce((a, t) => a + Object.values(t.deleteRefused ?? {}).reduce((x, y) => x + y, 0), 0);
@@ -62,7 +63,7 @@ for (const mode of ["seq", "par"]) {
     const pr = m.perRunMedians[k];
     if (v) md += `| ${k} | ${s(v.median)} | ${s(v.p90)} | ${s(v.min)} to ${s(v.max)} | ${s(pr.min)} to ${s(pr.max)} |\n`;
   }
-  md += `\nBatch wall time: median ${s(m.batchWallMs.median)} s (${s(m.batchWallMs.min)} to ${s(m.batchWallMs.max)}). First-query retries: ${m.firstQueryRetries}. Refused API calls (423/429/503) on create: ${m.createRefused}, on delete: ${m.deleteRefused}.\n\n`;
+  md += `\nBatch wall time: median ${s(m.batchWallMs.median)} s (${s(m.batchWallMs.min)} to ${s(m.batchWallMs.max)}). First-query retries: ${m.firstQueryRetries}. Schema diffs refused during the task: ${JSON.stringify(m.compareErrors)}. Refused API calls (423/429/503) on create: ${m.createRefused}, on delete: ${m.deleteRefused}.\n\n`;
   if (m.readyMs) md += `All 20 agents done with their task: median ${s(m.readyMs.median)} s (${s(m.readyMs.min)} to ${s(m.readyMs.max)}).\n\n`;
   if (m.extraAgent) md += `Agent 21, started while 20 agent computes were running:\n\n${m.extraAgent.map((e) => `- ${e.run}: created ${e.created}, first query ${e.firstQuery}${e.queryError ? `: ${e.queryError}` : ""}${e.error ? `: ${e.error}` : ""}`).join("\n")}\n\n`;
 }
